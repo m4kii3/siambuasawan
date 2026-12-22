@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ตำราพิเศษแห่งสยาม | คำนวณ BMI และ TDEE</title>
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Charmonman (ลายไทยร่วมสมัย) & Mali (น่ารักอ่านง่าย) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Charmonman:wght@400;700&family=Mali:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        siam: {
+                            pink: '#F8D7E3',      // ชมพูกลีบบัวอ่อน
+                            pinkDark: '#E59CB8',  // ชมพูบัวเข้มขึ้น
+                            pinkDeep: '#C96D90',  // ชมพูสำหรับตัวหนังสือเน้น
+                            green: '#CBE5D4',     // เขียวก้านบัวพาสเทล
+                            greenDark: '#86B898', // เขียวบัวเข้ม
+                            cream: '#FDF8F2',     // พื้นหลังสีครีมละมุน
+                            gold: '#E6C27A',      // ทองคำเปลวอ่อนๆ
+                            text: '#5A4A42',      // น้ำตาลอุ่นสบายตา
+                        }
+                    },
+                    fontFamily: {
+                        thai: ['"Charmonman"', 'cursive'],
+                        body: ['"Mali"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS for Whimsical Effects & Animations -->
+    <style>
+        body {
+            background-color: #FDF8F2;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(248, 215, 227, 0.55) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(203, 229, 212, 0.55) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(230, 194, 122, 0.15) 0%, transparent 60%);
+            background-attachment: fixed;
+            font-family: 'Mali', sans-serif;
+            color: #5A4A42;
+            overflow-x: hidden;
+        }
+
+        /* ลายไทยจางๆ ด้านหลัง */
+        .thai-pattern-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M40 10 C45 25 60 30 60 45 C60 60 40 70 40 70 C40 70 20 60 20 45 C20 30 35 25 40 10 Z' fill='%23C96D90'/%3E%3C/svg%3E");
+        }
+
+        /* การ์ดสไตล์กระจกฟุ้งๆ */
+        .whimsical-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2.5px solid #F8D7E3;
+            box-shadow: 0 12px 35px rgba(229, 156, 184, 0.2), inset 0 0 20px rgba(255, 255, 255, 0.9);
+            border-radius: 2rem;
+        }
+
+        /* เทปวาชิ (Washi Tape) สไตล์ Scrapbook ตามเรฟ */
+        .washi-tape-green {
+            background: linear-gradient(135deg, rgba(167, 215, 165, 0.85) 0%, rgba(195, 226, 165, 0.8) 100%);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            clip-path: polygon(2% 0%, 98% 4%, 100% 96%, 0% 100%, 4% 50%);
+        }
+        .washi-tape-pink {
+            background-color: rgba(248, 187, 208, 0.88);
+            background-image: radial-gradient(rgba(255, 255, 255, 0.85) 20%, transparent 20%);
+            background-size: 10px 10px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            clip-path: polygon(0% 5%, 97% 0%, 100% 95%, 3% 100%);
+        }
+        /* พื้นหลังลายจุดสีเขียวพาสเทลแบบมุมกระดาษ */
+        .pastel-dot-bg {
+            background-color: rgba(212, 236, 184, 0.35);
+            background-image: radial-gradient(#FFFFFF 2.5px, transparent 2.5px);
+            background-size: 14px 14px;
+        }
+        /* เส้นสติกเกอร์ขอบขาว */
+        .doodle-sticker {
+            filter: drop-shadow(0 4px 6px rgba(90, 74, 66, 0.12));
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .doodle-sticker:hover {
+            transform: scale(1.08) rotate(3deg);
+        }
+
+        /* ช่องกรอกข้อมูลสไตล์ละมุน */
+        .siam-input {
+            background: #FFFDFB;
+            border: 2px solid #F8D7E3;
+            transition: all 0.25s ease;
+            outline: none;
+        }
+        .siam-input:focus {
+            border-color: #C96D90;
+            box-shadow: 0 0 0 4px rgba(248, 215, 227, 0.45);
+        }
+
+        /* ปุ่มบัวเสี่ยงทาย */
+        .lotus-btn {
+            background: linear-gradient(135deg, #E59CB8 0%, #C96D90 100%);
+            box-shadow: 0 6px 20px rgba(201, 109, 144, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.45);
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .lotus-btn:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(201, 109, 144, 0.45);
+        }
+        .lotus-btn:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        /* แอนิเมชันลอยนุ่มๆ และเรืองแสง */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+        @keyframes glow {
+            0%, 100% { filter: drop-shadow(0 0 6px rgba(230, 194, 122, 0.4)); }
+            50% { filter: drop-shadow(0 0 14px rgba(230, 194, 122, 0.8)); }
+        }
+        .animate-glow {
+            animation: glow 3s ease-in-out infinite;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.5s ease-out forwards;
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.9) translateY(16px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop-in {
+            animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* เอฟเฟกต์คลื่นแสงและกลีบบัวเมื่อกดปุ่มบัวเสี่ยงทาย */
+        .lotus-ripple {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(248, 215, 227, 0.85) 0%, rgba(230, 194, 122, 0.4) 50%, transparent 75%);
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: none;
+            z-index: 9998;
+            animation: rippleExpand 1.2s ease-out forwards;
+        }
+        @keyframes rippleExpand {
+            to {
+                transform: translate(-50%, -50%) scale(35);
+                opacity: 0;
+            }
+        }
+        .petal-particle {
+            position: fixed;
+            font-size: 1.5rem;
+            pointer-events: none;
+            z-index: 9999;
+            animation: petalFly var(--dur, 1.5s) ease-out forwards;
+        }
+        @keyframes petalFly {
+            0% { transform: translate(-50%, -50%) scale(0.5) rotate(0deg); opacity: 1; }
+            100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.2) rotate(var(--rot)); opacity: 0; }
+        }
+
+        /* เงาและสไตล์แชทบอท */
+        .chat-widget-shadow {
+            box-shadow: 0 18px 45px rgba(90, 74, 66, 0.18), 0 0 0 2px #F8D7E3;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative">
+    <!-- ลายไทยจางๆ ด้านหลัง -->
+    <div class="thai-pattern-bg"></div>
+
+    <!-- กล่องตกแต่งลอยมุมจอ (สติกเกอร์ลายเส้นไทย & ดอกบัวสไตล์ Scrapbook) -->
+    <div class="fixed top-6 left-4 pointer-events-none animate-float hidden md:block z-0 opacity-85">
+        <!-- SVG ช่อดอกบัวตูมมัดเชือกสไตล์น่ารัก -->
+        <svg class="w-24 h-28 doodle-sticker" viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 110 C48 80 42 55 30 45" stroke="#6B9E5E" stroke-width="4" stroke-linecap="round"/>
+            <path d="M50 110 C50 75 50 50 50 30" stroke="#5A8C4E" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M50 110 C52 80 58 55 70 45" stroke="#6B9E5E" stroke-width="4" stroke-linecap="round"/>
+            <!-- ดอกบัวตูมซ้าย -->
+            <path d="M30 45 C18 38 18 22 25 14 C34 22 36 36 30 45Z" fill="#FADCE7" stroke="#5A4A42" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- ดอกบัวตูมกลาง -->
+            <path d="M50 32 C38 25 40 8 50 4 C60 8 62 25 50 32Z" fill="#F8BBD0" stroke="#5A4A42" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- ดอกบัวตูมขวา -->
+            <path d="M70 45 C82 38 82 22 75 14 C66 22 64 36 70 45Z" fill="#FADCE7" stroke="#5A4A42" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- เชือกมัด -->
+            <path d="M40 88 Q50 93 60 88" stroke="#C96D90" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+    </div>
+
+    <div class="fixed bottom-16 left-6 pointer-events-none animate-float hidden md:block z-0 opacity-85" style="animation-delay: 1.2s;">
+        <!-- SVG ใบบัวเขียวธรรมชาติ + กระดุมใสชมพู -->
+        <svg class="w-28 h-24 doodle-sticker" viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="55" cy="52" rx="45" ry="34" fill="#9ECA7E" stroke="#6B9E5E" stroke-width="2.5"/>
+            <path d="M55 52 L100 50" stroke="#FFFFFF" stroke-width="2" opacity="0.5"/>
+            <path d="M55 52 L30 28 M55 52 L22 50 M55 52 L35 76 M55 52 L65 24 M55 52 L75 76" stroke="#6B9E5E" stroke-width="1.5" opacity="0.6"/>
+            <circle cx="55" cy="52" r="5" fill="#E6EE9C"/>
+            <!-- ดอกบัวจิ๋วบนใบ -->
+            <path d="M72 48 C62 42 64 28 72 24 C80 28 82 42 72 48Z" fill="#F8BBD0" stroke="#5A4A42" stroke-width="2"/>
+            <path d="M72 48 C58 46 56 36 60 32 C66 36 70 42 72 48Z" fill="#FCE4EC" stroke="#5A4A42" stroke-width="2"/>
+            <path d="M72 48 C86 46 88 36 84 32 C78 36 74 42 72 48Z" fill="#FCE4EC" stroke="#5A4A42" stroke-width="2"/>
+        </svg>
+    </div>
+
+    <div class="fixed top-20 right-6 pointer-events-none animate-float hidden md:block z-0 opacity-85" style="animation-delay: 0.8s;">
+        <!-- SVG เทียนไขและประกายดาวแบบลายเส้นไทยน่ารัก -->
+        <svg class="w-20 h-28 doodle-sticker" viewBox="0 0 80 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M40 4 C32 18 30 26 40 34 C50 26 48 18 40 4Z" fill="#EF5350" stroke="#5A4A42" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M40 16 C36 22 36 28 40 32 C44 28 44 22 40 16Z" fill="#FFEE58"/>
+            <rect x="28" y="36" width="24" height="68" rx="6" fill="#FFB74D" stroke="#5A4A42" stroke-width="2.5"/>
+            <path d="M28 46 Q34 62 38 48 Q44 58 52 44" fill="#FFE082" stroke="#5A4A42" stroke-width="2" stroke-linecap="round"/>
+            <!-- ประกายดาว -->
+            <path d="M14 26 L16 20 L18 26 L24 28 L18 30 L16 36 L14 30 L8 28 Z" fill="#FFEE58" stroke="#5A4A42" stroke-width="1.5"/>
+            <path d="M62 56 L64 52 L66 56 L70 58 L66 60 L64 64 L62 60 L58 58 Z" fill="#F8BBD0" stroke="#5A4A42" stroke-width="1.5"/>
+        </svg>
+    </div>
+
+    <!-- ส่วนหัวเว็บ -->
+    <header class="relative z-10 text-center pt-8 pb-4 px-4">
+        <div class="inline-flex items-center justify-center gap-3 mb-2">
+            <!-- SVG ดอกบัวสไตล์ Whimsical -->
+            <svg class="w-10 h-10 sm:w-12 sm:h-12 animate-glow" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 15C40 30 35 45 50 75C65 45 60 30 50 15Z" fill="#F8D7E3" stroke="#C96D90" stroke-width="2"/>
+                <path d="M50 75C30 65 20 50 22 32C35 38 45 50 50 75Z" fill="#FADCE7" stroke="#C96D90" stroke-width="2"/>
+                <path d="M50 75C70 65 80 50 78 32C65 38 55 50 50 75Z" fill="#FADCE7" stroke="#C96D90" stroke-width="2"/>
+                <path d="M50 75C25 75 10 62 10 48C25 52 38 62 50 75Z" fill="#CBE5D4" stroke="#86B898" stroke-width="2"/>
+                <path d="M50 75C75 75 90 62 90 48C75 52 62 62 50 75Z" fill="#CBE5D4" stroke="#86B898" stroke-width="2"/>
+                <circle cx="50" cy="48" r="5" fill="#E6C27A"/>
+            </svg>
+            <h1 class="font-thai text-4xl sm:text-5xl md:text-6xl font-bold text-siam-pinkDeep tracking-wide drop-shadow-sm">
+                ตำราพิเศษแห่งสยาม
+            </h1>
+            <svg class="w-10 h-10 sm:w-12 sm:h-12 animate-glow" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 15C40 30 35 45 50 75C65 45 60 30 50 15Z" fill="#F8D7E3" stroke="#C96D90" stroke-width="2"/>
+                <path d="M50 75C30 65 20 50 22 32C35 38 45 50 50 75Z" fill="#FADCE7" stroke="#C96D90" stroke-width="2"/>
+                <path d="M50 75C70 65 80 50 78 32C65 38 55 50 50 75Z" fill="#FADCE7" stroke="#C96D90" stroke-width="2"/>
+                <path d="M50 75C25 75 10 62 10 48C25 52 38 62 50 75Z" fill="#CBE5D4" stroke="#86B898" stroke-width="2"/>
+                <path d="M50 75C75 75 90 62 90 48C75 52 62 62 50 75Z" fill="#CBE5D4" stroke="#86B898" stroke-width="2"/>
+                <circle cx="50" cy="48" r="5" fill="#E6C27A"/>
+            </svg>
+        </div>
+        <p class="text-sm sm:text-base text-siam-text/80 font-medium">
+            ✨ บัวเสี่ยงทายทำนายธาตุกาย คำนวณดัชนีมวลกาย (BMI) และพลังงานที่ควรได้รับ (TDEE) ✨
+        </p>
+    </header>
+
+    <!-- เนื้อหาหลัก แบ่ง 2 ฝั่ง (ซ้าย: แสดงผลสิ่งศักดิ์สิทธิ์ / ขวา: กรอกข้อมูล) -->
+    <main class="relative z-10 max-w-6xl w-full mx-auto px-4 pb-10 flex-grow flex items-center">
+        <!-- ใช้ Grid 2 คอลัมน์บนจอ iPad/Desktop และซ้อนกันบนมือถือ (ให้ฝั่งขวาที่กรอกข้อมูลอยู่บนหรือล่างก็ได้ แต่ในที่นี้จัด order ให้กรอกง่ายบนมือถือ และ ซ้าย=ผล / ขวา=กรอก บน iPad+Desktop) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 w-full items-stretch">
+            
+            <!-- ==================== ฝั่งซ้าย: แสดงผลสิ่งศักดิ์สิทธิ์และพระให้พร ==================== -->
+            <section id="resultSection" class="lg:col-span-6 order-2 lg:order-1 whimsical-card p-6 sm:p-8 flex flex-col justify-between min-h-[480px] relative overflow-visible">
+                <!-- เทปวาชิแปะมุมการ์ดสไตล์ Scrapbook -->
+                <div class="washi-tape-pink absolute -top-3.5 left-10 w-24 h-7 -rotate-6 pointer-events-none z-20"></div>
+                <div class="washi-tape-green absolute -top-3.5 right-10 w-24 h-7 rotate-3 pointer-events-none z-20"></div>
+
+                <!-- กรอบลายจุดสีเขียวพาสเทลจางๆ ด้านมุมล่างขวา -->
+                <div class="pastel-dot-bg absolute bottom-0 right-0 w-28 h-28 rounded-tl-[3rem] rounded-br-[2rem] pointer-events-none z-0"></div>
+
+                <!-- กรอบลายมุมน่ารัก -->
+                <div class="absolute top-3 left-3 w-8 h-8 border-t-2 border-l-2 border-siam-gold/60 rounded-tl-xl pointer-events-none"></div>
+                <div class="absolute top-3 right-3 w-8 h-8 border-t-2 border-r-2 border-siam-gold/60 rounded-tr-xl pointer-events-none"></div>
+                <div class="absolute bottom-3 left-3 w-8 h-8 border-b-2 border-l-2 border-siam-gold/60 rounded-bl-xl pointer-events-none"></div>
+                <div class="absolute bottom-3 right-3 w-8 h-8 border-b-2 border-r-2 border-siam-gold/60 rounded-br-xl pointer-events-none"></div>
+
+                <!-- สถานะเริ่มต้น (ก่อนกดบัวเสี่ยงทาย) -->
+                <div id="initialState" class="flex-grow flex flex-col items-center justify-center text-center py-8">
+                    <div class="w-40 h-40 rounded-full bg-gradient-to-br from-siam-pink/50 to-siam-green/40 flex items-center justify-center mb-5 animate-float shadow-inner border-4 border-white">
+                        <span class="text-7xl drop-shadow-md">🪷</span>
+                    </div>
+                    <h2 class="font-thai text-3xl text-siam-pinkDeep font-bold mb-2">รอรับคำทำนายจากสวรรค์</h2>
+                    <p class="text-sm sm:text-base text-siam-text/80 max-w-sm leading-relaxed">
+                        โปรดกรอกข้อมูลธาตุกายของท่านทางด้านขวาให้ครบถ้วน แล้วกดปุ่ม <strong class="text-siam-pinkDeep">"บัวเสี่ยงทาย"</strong> เพื่ออัญเชิญสิ่งศักดิ์สิทธิ์แห่งสยามทั้ง 3 องค์มาชี้ชะตา
+                    </p>
+                </div>
+
+                <!-- สถานะแสดงข้อผิดพลาด (ข้อมูลไม่ครบ / ไม่ถูกต้อง) -->
+                <div id="errorState" class="hidden flex-grow flex flex-col items-center justify-center text-center py-8 animate-fade-up">
+                    <div class="w-32 h-32 rounded-full bg-red-100 border-4 border-red-200 flex items-center justify-center mb-5 shadow-md">
+                        <span class="text-6xl">😡</span>
+                    </div>
+                    <h2 class="font-thai text-3xl text-red-500 font-bold mb-3">
+                        ทำไมท่านไม่อ่านข้อความให้กระจ่างเสียก่อน 😡
+                    </h2>
+                    <p id="errorDetail" class="text-sm sm:text-base text-siam-text/85 bg-red-50 px-5 py-3 rounded-2xl border border-red-100 max-w-sm">
+                        ข้อมูลไม่ครบถ้วนหรือตัวเลขไม่ถูกต้อง ตำราไม่สามารถคำนวณให้ได้นะเจ้าคะ!
+                    </p>
+                </div>
+
+                <!-- สถานะแสดงผลลัพธ์สำเร็จ -->
+                <div id="successState" class="hidden flex-grow flex flex-col justify-between animate-fade-up">
+                    <!-- พื้นที่แสดงสิ่งศักดิ์สิทธิ์ 3 องค์ (สลับเปลี่ยนตามเกณฑ์) -->
+                    <div class="text-center mb-5">
+                        <div class="inline-block px-4 py-1 rounded-full bg-siam-green/40 text-siam-text text-xs font-semibold mb-3 border border-siam-green">
+                            สิ่งศักดิ์สิทธิ์ผู้ประจำธาตุกายของท่าน
+                        </div>
+                        
+                        <!-- ตัวละคร/สิ่งศักดิ์สิทธิ์ SVG Container -->
+                        <div id="deityContainer" class="flex justify-center items-center mb-2">
+                            <!-- จะถูกเติมด้วย JS ตาม 3 องค์ (ผอม, สมส่วน, อ้วน) -->
+                        </div>
+                        
+                        <h2 id="deityName" class="font-thai text-3xl sm:text-4xl font-bold text-siam-pinkDeep"></h2>
+                        <p id="deityDesc" class="text-xs sm:text-sm text-siam-text/80 mt-1"></p>
+                    </div>
+
+                    <!-- กล่องแสดงตัวเลข BMI & TDEE -->
+                    <div class="grid grid-cols-2 gap-3 sm:gap-4 mb-5">
+                        <div class="bg-gradient-to-br from-white to-siam-pink/30 rounded-2xl p-3 sm:p-4 text-center border border-siam-pink shadow-sm">
+                            <div class="text-xs text-siam-text/70 font-medium mb-1">ดัชนีมวลกาย (BMI)</div>
+                            <div id="bmiValue" class="text-2xl sm:text-3xl font-bold text-siam-pinkDeep">0.00</div>
+                            <div id="bmiCategory" class="text-xs font-semibold mt-1 px-2 py-0.5 rounded-full inline-block bg-white/80"></div>
+                        </div>
+                        <div class="bg-gradient-to-br from-white to-siam-green/35 rounded-2xl p-3 sm:p-4 text-center border border-siam-green shadow-sm">
+                            <div class="text-xs text-siam-text/70 font-medium mb-1">พลังงานที่ใช้ต่อวัน (TDEE)</div>
+                            <div class="flex items-baseline justify-center gap-1">
+                                <span id="tdeeValue" class="text-2xl sm:text-3xl font-bold text-siam-greenDark">0</span>
+                                <span class="text-xs font-medium text-siam-text/70">kcal/วัน</span>
+                            </div>
+                            <div id="bmrValue" class="text-[11px] text-siam-text/70 mt-1">BMR: 0 kcal/วัน</div>
+                        </div>
+                    </div>
+
+                    <!-- แจ้งเตือนหากอายุต่ำกว่า 18 ปี -->
+                    <div id="underageWarning" class="hidden mb-4 bg-amber-50 border border-amber-200 rounded-2xl p-3 text-center text-xs sm:text-sm text-amber-800">
+                        ⚠️ <strong>หมายเหตุ:</strong> อายุของท่านต่ำกว่า 18 ปี การคำนวณนี้ไม่เหมาะกับสูตรผู้ใหญ่ ควรปรึกษาผู้เชี่ยวชาญด้านสุขภาพเด็กและวัยรุ่นนะเจ้าคะ
+                    </div>
+
+                    <!-- ส่วนพระให้พร / ปัดเป่าสิ่งชั่วร้าย -->
+                    <div id="monkSection" class="flex items-start gap-3 sm:gap-4 bg-gradient-to-r from-amber-50/90 via-white to-siam-pink/25 p-4 rounded-2xl border-2 border-siam-gold/50 shadow-sm">
+                        <!-- ไอคอนพระสไตล์น่ารัก (SVG สรีระสมส่วนขึ้น) -->
+                        <!-- ไอคอนพระสไตล์ลายเส้นการ์ตูนน่ารัก (แก้มขีดชมพู นั่งสมาธิบนใบบัว) -->
+                        <div class="flex-shrink-0 w-18 h-18 sm:w-22 sm:h-22 rounded-full bg-amber-50 border-[3px] border-siam-gold flex items-center justify-center shadow-inner animate-glow overflow-hidden doodle-sticker">
+                            <svg class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- รัศมีแสงนุ่มๆ -->
+                                <circle cx="50" cy="44" r="34" fill="#FEF08A" opacity="0.55"/>
+                                <!-- ใบบัวเขียวพาสเทลรองนั่ง -->
+                                <ellipse cx="50" cy="84" rx="34" ry="11" fill="#A7D799" stroke="#5A4A42" stroke-width="2.5"/>
+                                <!-- ลำตัวจีวร -->
+                                <path d="M24 82 C26 60 36 52 50 52 C64 52 74 60 76 82 Z" fill="#FFA726" stroke="#5A4A42" stroke-width="2.8" stroke-linejoin="round"/>
+                                <!-- ผ้าพาดบ่า/สังฆาฏิ -->
+                                <path d="M36 54 L60 82 L44 82 L30 62 Z" fill="#FB8C00" stroke="#5A4A42" stroke-width="2" stroke-linejoin="round"/>
+                                <!-- มือพนมตรงอก -->
+                                <ellipse cx="44" cy="68" rx="6" ry="5" fill="#FDE0C5" stroke="#5A4A42" stroke-width="2"/>
+                                <ellipse cx="56" cy="68" rx="6" ry="5" fill="#FDE0C5" stroke="#5A4A42" stroke-width="2"/>
+                                <!-- หู -->
+                                <ellipse cx="29" cy="36" rx="4.5" ry="7" fill="#FDE0C5" stroke="#5A4A42" stroke-width="2.5"/>
+                                <ellipse cx="71" cy="36" rx="4.5" ry="7" fill="#FDE0C5" stroke="#5A4A42" stroke-width="2.5"/>
+                                <!-- ใบหน้าการ์ตูนนุ่มนวล -->
+                                <path d="M30 36 C30 16 70 16 70 36 C70 50 62 56 50 56 C38 56 30 50 30 36 Z" fill="#FDE0C5" stroke="#5A4A42" stroke-width="2.8"/>
+                                <!-- ดวงตาหลับพริ้มเมตตา -->
+                                <path d="M38 35 Q42 39 46 35" stroke="#5A4A42" stroke-width="2.5" stroke-linecap="round"/>
+                                <path d="M54 35 Q58 39 62 35" stroke="#5A4A42" stroke-width="2.5" stroke-linecap="round"/>
+                                <!-- คิ้วอ่อนโยน -->
+                                <path d="M38 27 Q42 25 46 27" stroke="#5A4A42" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M54 27 Q58 25 62 27" stroke="#5A4A42" stroke-width="2" stroke-linecap="round"/>
+                                <!-- แก้มชมพูมีขีดน่ารัก -->
+                                <ellipse cx="37" cy="43" rx="5.5" ry="3.2" fill="#F8BBD0" opacity="0.85"/>
+                                <path d="M34 44 L36 42 M37 44 L39 42" stroke="#C96D90" stroke-width="1.2" stroke-linecap="round"/>
+                                <ellipse cx="63" cy="43" rx="5.5" ry="3.2" fill="#F8BBD0" opacity="0.85"/>
+                                <path d="M61 44 L63 42 M64 44 L66 42" stroke="#C96D90" stroke-width="1.2" stroke-linecap="round"/>
+                                <!-- รอยยิ้มแมวน้อยใจดี -->
+                                <path d="M46 43 Q50 47 54 43" stroke="#5A4A42" stroke-width="2.2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div class="flex-grow">
+                            <div id="monkTitle" class="font-thai text-xl sm:text-2xl font-bold text-amber-700 mb-1"></div>
+                            <p id="monkBlessing" class="text-xs sm:text-sm text-siam-text leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== ฝั่งขวา: ฟอร์มกรอกข้อมูล ==================== -->
+            <section class="lg:col-span-6 order-1 lg:order-2 whimsical-card p-6 sm:p-8 flex flex-col justify-between relative overflow-visible">
+                <!-- เทปวาชิแปะมุมการ์ด -->
+                <div class="washi-tape-green absolute -top-3.5 left-12 w-24 h-7 -rotate-3 pointer-events-none z-20"></div>
+                <div class="washi-tape-pink absolute -top-3.5 right-12 w-24 h-7 rotate-6 pointer-events-none z-20"></div>
+
+                <!-- สติกเกอร์กระดุมใสสีชมพู-เขียวแบบในเรฟ -->
+                <div class="flex gap-1.5 absolute -bottom-3 left-8 pointer-events-none z-20">
+                    <div class="w-7 h-7 rounded-full bg-pink-200/90 border-2 border-pink-300 shadow-sm flex items-center justify-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                    </div>
+                    <div class="w-6 h-6 rounded-full bg-lime-200/90 border-2 border-lime-300 shadow-sm flex items-center justify-center gap-0.5 mt-1">
+                        <span class="w-1 h-1 rounded-full bg-white"></span>
+                        <span class="w-1 h-1 rounded-full bg-white"></span>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center gap-2 mb-5 pb-3 border-b-2 border-dashed border-siam-pink">
+                        <span class="text-2xl">📜</span>
+                        <h2 class="font-thai text-2xl sm:text-3xl font-bold text-siam-pinkDeep">จารึกข้อมูลธาตุกาย</h2>
+                    </div>
+
+                    <form id="calcForm" novalidate class="space-y-4">
+                        <!-- น้ำหนัก และ ส่วนสูง -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="weight" class="block text-sm font-semibold text-siam-text mb-1.5">
+                                    ⚖️ น้ำหนัก (kg)
+                                </label>
+                                <input type="number" id="weight" step="0.1" min="1" max="500" placeholder="เช่น 55.5"
+                                    class="siam-input w-full rounded-2xl px-4 py-3 text-siam-text text-base">
+                            </div>
+                            <div>
+                                <label for="height" class="block text-sm font-semibold text-siam-text mb-1.5">
+                                    📏 ส่วนสูง (cm)
+                                </label>
+                                <input type="number" id="height" step="0.1" min="30" max="300" placeholder="เช่น 165"
+                                    class="siam-input w-full rounded-2xl px-4 py-3 text-siam-text text-base">
+                            </div>
+                        </div>
+
+                        <!-- อายุ และ เพศ -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="age" class="block text-sm font-semibold text-siam-text mb-1.5">
+                                    🎂 อายุ (ปี)
+                                </label>
+                                <input type="number" id="age" step="1" min="1" max="120" placeholder="เช่น 25"
+                                    class="siam-input w-full rounded-2xl px-4 py-3 text-siam-text text-base">
+                            </div>
+                            <div>
+                                <label for="gender" class="block text-sm font-semibold text-siam-text mb-1.5">
+                                    ⚧ เพศ (สำหรับสูตรคำนวณ)
+                                </label>
+                                <select id="gender" class="siam-input w-full rounded-2xl px-4 py-3 text-siam-text text-base">
+                                    <option value="">-- โปรดเลือกเพศ --</option>
+                                    <option value="male">ชาย (สูตร Mifflin-St Jeor +5)</option>
+                                    <option value="female">หญิง (สูตร Mifflin-St Jeor -161)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- ระดับกิจกรรม 5 ระดับ -->
+                        <div>
+                            <label for="activity" class="block text-sm font-semibold text-siam-text mb-1.5">
+                                🪷 ระดับกิจกรรมในแต่ละวัน (5 ระดับ)
+                            </label>
+                            <select id="activity" class="siam-input w-full rounded-2xl px-4 py-3 text-siam-text text-sm sm:text-base">
+                                <option value="">-- โปรดเลือกระดับกิจกรรม --</option>
+                                <option value="1.2">1. นั่งทำงานอยู่กับที่ ไม่ออกกำลังกาย (×1.2)</option>
+                                <option value="1.375">2. ออกกำลังกายเบาๆ 1-3 วัน/สัปดาห์ (×1.375)</option>
+                                <option value="1.55">3. ออกกำลังกายปานกลาง 3-5 วัน/สัปดาห์ (×1.55)</option>
+                                <option value="1.725">4. ออกกำลังกายหนัก 6-7 วัน/สัปดาห์ (×1.725)</option>
+                                <option value="1.9">5. ออกกำลังกายหนักมาก/ใช้แรงงานหนัก (×1.9)</option>
+                            </select>
+                        </div>
+
+                        <!-- ปุ่มบัวเสี่ยงทาย -->
+                        <div class="pt-3">
+                            <button type="submit" id="lotusBtn"
+                                class="lotus-btn w-full py-4 rounded-2xl text-white font-thai text-3xl font-bold tracking-wider flex items-center justify-center gap-3 cursor-pointer">
+                                <span class="text-2xl">🪷</span>
+                                <span>บัวเสี่ยงทาย</span>
+                                <span class="text-2xl">✨</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- ข้อความชี้แจงด้านล่างฟอร์ม -->
+                <div class="mt-6 pt-4 border-t border-siam-pink/60 text-center">
+                    <p class="text-xs text-siam-text/75 leading-relaxed">
+                        📌 <strong>หมายเหตุ:</strong> ค่า BMI และ TDEE เป็นค่าประมาณเพื่อการเรียนรู้เท่านั้น ไม่ใช่การวินิจฉัยสุขภาพทางการแพทย์
+                    </p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 text-center py-4 text-xs text-siam-text/60">
+        สร้างสรรค์ด้วยความละมุนใจ 🌸 ตำราพิเศษแห่งสยาม © 2026
+    </footer>
+
+    <!-- ==================== วิดเจ็ต Health AI Chatbot (มุมขวาล่าง) ==================== -->
+    <div id="healthChatWidget" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end">
+        
+        <!-- หน้าต่างแชท -->
+        <div id="chatWindow" class="hidden w-[calc(100vw-2rem)] sm:w-[370px] h-[500px] max-h-[75vh] bg-siam-cream/95 backdrop-blur-md rounded-3xl chat-widget-shadow flex flex-col overflow-hidden mb-3 animate-pop-in">
+            
+            <!-- Header หน้าต่างแชท -->
+            <div class="bg-gradient-to-r from-siam-pink via-siam-pinkDark to-siam-pinkDeep text-white px-4 py-3 flex items-center justify-between shadow-sm">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-full bg-white/90 flex items-center justify-center text-xl shadow-inner">
+                        🪷
+                    </div>
+                    <div>
+                        <h3 class="font-thai text-xl font-bold leading-none">Health AI แห่งสยาม</h3>
+                        <p class="text-[11px] text-white/90 mt-0.5 flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-emerald-300 inline-block animate-pulse"></span>
+                            พร้อมให้ความรู้สุขภาพ & วิเคราะห์ BMI/TDEE
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1">
+                    <!-- ปุ่มล้างประวัติแชท -->
+                    <button id="clearChatBtn" type="button" title="ล้างประวัติการสนทนา" class="p-1.5 rounded-full hover:bg-white/20 transition text-sm">
+                        🗑️
+                    </button>
+                    <!-- ปุ่มปิดหน้าต่าง -->
+                    <button id="closeChatBtn" type="button" title="ปิดหน้าต่างแชท" class="p-1.5 rounded-full hover:bg-white/20 transition text-lg leading-none">
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <!-- พื้นที่แสดงข้อความสนทนา -->
+            <div id="chatMessages" class="chat-messages flex-grow p-4 overflow-y-auto space-y-3 text-sm">
+                <!-- ข้อความจะถูกโหลดจาก localStorage หรือสร้างเริ่มต้นด้วย JS -->
+            </div>
+
+            <!-- ปุ่มคำถามด่วน (Quick Replies) -->
+            <div class="px-3 py-2 bg-white/70 border-t border-siam-pink/50 flex gap-1.5 overflow-x-auto no-scrollbar">
+                <button type="button" class="quick-chip whitespace-nowrap text-xs px-3 py-1.5 rounded-full bg-siam-cream border border-siam-pinkDark/50 text-siam-text" data-q="วิเคราะห์ผลของฉัน">
+                    📊 วิเคราะห์ผลของฉัน
+                </button>
+                <button type="button" class="quick-chip whitespace-nowrap text-xs px-3 py-1.5 rounded-full bg-siam-cream border border-siam-pinkDark/50 text-siam-text" data-q="BMI คืออะไร">
+                    ❓ BMI คืออะไร
+                </button>
+                <button type="button" class="quick-chip whitespace-nowrap text-xs px-3 py-1.5 rounded-full bg-siam-cream border border-siam-pinkDark/50 text-siam-text" data-q="TDEE คืออะไร">
+                    🔥 TDEE คืออะไร
+                </button>
+                <button type="button" class="quick-chip whitespace-nowrap text-xs px-3 py-1.5 rounded-full bg-siam-cream border border-siam-pinkDark/50 text-siam-text" data-q="อยากลดน้ำหนัก">
+                    🥗 ลดน้ำหนัก
+                </button>
+                <button type="button" class="quick-chip whitespace-nowrap text-xs px-3 py-1.5 rounded-full bg-siam-cream border border-siam-pinkDark/50 text-siam-text" data-q="อยากเพิ่มน้ำหนัก">
+                    🍚 เพิ่มน้ำหนัก
+                </button>
+            </div>
+
+            <!-- ช่องพิมพ์ข้อความ -->
+            <form id="chatForm" class="p-3 bg-white border-t border-siam-pink/60 flex items-center gap-2">
+                <input id="chatInput" type="text" autocomplete="off" placeholder="ถามเรื่อง BMI, TDEE หรือสุขภาพ..."
+                    class="siam-input flex-grow rounded-full px-4 py-2 text-sm text-siam-text">
+                <button type="submit" class="lotus-btn w-10 h-10 rounded-full flex items-center justify-center text-white flex-shrink-0 cursor-pointer" title="ส่งข้อความ">
+                    <span class="text-base">➤</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- ปุ่มเปิด-ปิดหน้าต่างแชท (Floating Toggle Button) -->
+        <button id="toggleChatBtn" type="button" class="lotus-btn px-4 py-3 sm:px-5 sm:py-3.5 rounded-full text-white font-thai text-xl font-bold flex items-center gap-2 shadow-lg cursor-pointer">
+            <span class="text-2xl animate-float">💬</span>
+            <span class="hidden sm:inline">ถาม Health AI</span>
+        </button>
+    </div>
+
+    <!-- JavaScript Logic & Whimsical Effects -->
+    <script>
+        // SVG สิ่งศักดิ์สิทธิ์ 3 องค์ (ผอม, สมส่วน, อ้วน) สไตล์ลายเส้นการ์ตูนวาดมือน่ารัก ผสานดอกบัวธรรมชาติและแก้มขีดชมพู
+        const deities = {
+            underweight: {
+                name: "พระพายผู้พริ้วไหว",
+                desc: "องค์เทพแห่งสายลม รูปร่างโปร่งเบา ควรบำรุงธาตุกายให้อุดมสมบูรณ์",
+                svg: `
+                <svg class="w-44 h-48 sm:w-52 sm:h-56 animate-float doodle-sticker" viewBox="0 0 180 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="90" cy="100" r="70" fill="#E0F2FE" opacity="0.65"/>
+                    <!-- ริบบิ้น/สายลม -->
+                    <path d="M18 118 Q48 96 82 114 T160 100" stroke="#9ECA7E" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+                    <path d="M26 142 Q58 130 92 145 T152 132" stroke="#F8BBD0" stroke-width="3.5" stroke-linecap="round" opacity="0.7"/>
+                    <!-- ประกายดาวฟ้าแบบในเรฟ -->
+                    <path d="M30 62 L33 52 L36 62 L46 65 L36 68 L33 78 L30 68 L20 65 Z" fill="#93C5FD" stroke="#5A4A42" stroke-width="1.8" stroke-linejoin="round"/>
+                    <path d="M144 48 L146 42 L148 48 L154 50 L148 52 L146 58 L144 52 L138 50 Z" fill="#FFEE58" stroke="#5A4A42" stroke-width="1.5"/>
+                    <!-- กลีบดอกบัวรองหลังเหมือนฮู้ดดอกไม้ -->
+                    <path d="M90 12 C74 28 70 46 90 56 C110 46 106 28 90 12Z" fill="#FADCE7" stroke="#5A4A42" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M62 38 C46 30 42 50 62 66 C76 58 76 44 62 38Z" fill="#F8BBD0" stroke="#5A4A42" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M118 38 C134 30 138 50 118 66 C104 58 104 44 118 38Z" fill="#F8BBD0" stroke="#5A4A42" stroke-width="2.5" stroke-linejoin="round"/>
+                    <!-- ชฎาจิ๋วทอง -->
+                    <path d="M82 36 L90 14 L98 36 Z" fill="#FFD54F" stroke="#5A4A42" stroke-width="2.2" stroke-linejoin="round"/>
+                    <!-- ลำตัวและโจงกระเบนเรียวบาง -->
+                    <path d="M74 88 C74 84 106 84 106 88 L102 124 L78 124 Z" fill="#C8E6C9" stroke="#5A4A42" stroke-width="2.6" stroke-linejoin="round"/>
+                    <path d="M78 124 L102 124 L108 166 L93 166 L90 142 L87 166 L72 166 Z" fill="#A5D6A7" stroke="#5A4A42" stroke-width="2.6" stroke-linejoin="round"/>
+                    <!-- ผ้าสังวาลย์ทอง -->
+                    <path d="M76 88 L102 122" stroke="#FFD54F" stroke-width="6" stroke-linecap="round"/>
+                    <!-- แขนเรียวพริ้ว -->
+                    <path d="M74 90 Q54 104 46 116" stroke="#FDE0C5" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M74 90 Q54 104 46 116" stroke="#5A4A42" stroke-width="2.4" stroke-linecap="round" opacity="0.2"/>
+                    <path d="M106 90 Q126 104 134 116" stroke="#FDE0C5" stroke-width="8" stroke-linecap="round"/>
+                    <!-- ใบหน้ากลมรีน่ารักสไตล์การ์ตูน -->
+                    <path d="M68 62 C68 42 112 42 112 62 C112 78 102 86 90 86 C78 86 68 78 68 62 Z" fill="#FFFFFF" stroke="#5A4A42" stroke-width="2.8"/>
+                    <!-- หน้าม้าสีฟ้าอ่อนพาสเทลแบบในเรฟ -->
+                    <path d="M70 55 Q80 42 90 50 Q100 42 110 55 C106 42 74 42 70 55 Z" fill="#90CAF9" stroke="#5A4A42" stroke-width="2.2" stroke-linejoin="round"/>
+                    <!-- ตายิ้มมีความสุข -->
+                    <path d="M76 64 Q80 60 84 64" stroke="#5A4A42" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M96 64 Q100 60 104 64" stroke="#5A4A42" stroke-width="2.5" stroke-linecap="round"/>
+                    <!-- แก้มขีดชมพู -->
+                    <ellipse cx="75" cy="72" rx="6" ry="3.5" fill="#F8BBD0" opacity="0.85"/>
+                    <path d="M72 73 L74 71 M76 73 L78 71" stroke="#C96D90" stroke-width="1.3" stroke-linecap="round"/>
+                    <ellipse cx="105" cy="72" rx="6" ry="3.5" fill="#F8BBD0" opacity="0.85"/>
+                    <path d="M102 73 L104 71 M106 73 L108 71" stroke="#C96D90" stroke-width="1.3" stroke-linecap="round"/>
+                    <!-- ปากยิ้มสดใส -->
+                    <path d="M85 72 Q90 80 95 72 Z" fill="#F48FB1" stroke="#5A4A42" stroke-width="2" stroke-linejoin="round"/>
+                    <!-- เท้า -->
+                    <ellipse cx="79" cy="170" rx="8" ry="4.5" fill="#FDE0C5" stroke="#5A4A42" stroke-width="2.2"/>
+                    <ellipse cx="101" cy="170" rx="8" ry="4.5" fill="#FDE0C5" stroke="#5A4A42" stroke-width="2.2"/>
+                </svg>`
+            },
+            normal: {
+                name: "พระแม่บัวทองสมส่วน",
+                desc: "องค์เทพแห่งความสมดุล ธาตุกายทั้งสี่ผสานกันอย่างงดงามเป็นสิริมงคล",
+                svg: `
+                <svg class="w-44 h-48 sm:w-52 sm:h-56 animate-float doodle-sticker" viewBox="0 0 180 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="90" cy="100" r="70" fill="#FCE7F3" opacity="0.7"/>
+                    <circle cx="90" cy="66" r="34" fill="#FEF08A" opacity="0.5"/>
+                    <!-- ฐานดอกบัวธรรมชาติรองนั่ง -->
+                    <path d="M36 164 Q90 186 144 164 Q128 142 90 148 Q52 142 36 164 Z" fill="#F8BBD0" stroke="#5A4A42" stroke-width="2.6" stroke-linejoin="round"/>
+                    <path d="M54 160 Q90 174 126 160 Q114 146 90 150 Q66 146 54 160 Z" fill="#FADCE7" stroke="#5A4A42" stroke-width="2"/>
+                    <!-- ใบบัวเขียวประดับข้าง -->
+                    <ellipse cx="32" cy="156" rx="18" ry="9" fill="#9ECA7E" stroke="#5A4A42" stroke-width="2.2" transform="rotate(-15 32 156)"/>
+                    <ellipse cx="148" cy="156" rx="18" ry="9" fill="#9ECA7E" stroke="#5A4A42" stroke-width="2.2" transform="rotate(15 148 156)"/>
+                    <!-- ชฎาและกลีบบัวล้อมกรอบ -->
+                    <path d="M80 34 L90 8 L100 34 Z" fill="#FFD54F" stroke="#5A4A42" stroke-width="2.4" stroke-linejoin="round"/>
+                    <path d="M58 46 C42 40 44 64 62 72" fill="#F8BBD0" stroke="#5A4A42" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M122 46 C138 40 136 64 118 72" fill="#F8BBD0" stroke="#5A4A42" stroke-width="2.4" stroke-linecap="round"/>
+                    <!-- ลำตัวสมส่วนห่มสไบ -->
+                    <path d="M72 86 C72 82 108 82 108 86 L102 122 L78 122 Z" fill="#FCE4EC" stroke="#5A4A42" stroke-width="2.6" stroke-linejoin="round"/>
+                    <path d="M74 86 L104 122" stroke="#FFD54F" stroke-width="8" stroke-linecap="round"/>
+                    <!-- ผ้าถุงไทย -->
+                    <path d="M78 122 L102 122 L112 156 L68 156 Z" fill="#F48FB1" stroke="#5A4A42" stroke-width="2.6" stroke-linejoin="round"/>
+                    <path d="M90 122 L90 156" stroke="#FFD54F" stroke-width="3.5"/>
+                    <!-- แขนสมส่วน -->
+                    <path d="M72 88 Q54 106 60 124" stroke="#FDE0C5" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M108 88 Q126 106 120 124" stroke="#FDE0C5" stroke-width="8" stroke-linecap="round"/>
+                    <!-- ใบหน้าน่ารัก -->
+                    <path d="M68 60 C68 40 112 40 112 60 C112 76 102 86 90 86 C78 86 68 76 68 60 Z" fill="#FFFFFF" stroke="#5A4A42" stroke-width="2.8"/>
+                    <!-- ตายิ้มหวาน -->
+                    <path d="M76 63 Q80 58 84 63" stroke="#5A4A42" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M96 63 Q100 58 104 63" stroke="#5A4A42" stroke-width="2.6" stroke-linecap="round"/>
+                    <!-- แก้มขีดชมพู -->
+                    <ellipse cx="75" cy="71" rx="6.5" ry="3.8" fill="#F8BBD0" opacity="0.9"/>
+                    <path d="M72 72 L74 70 M76 72 L78 70" stroke="#C96D90" stroke-width="1.3" stroke-linecap="round"/>
+                    <ellipse cx="105" cy="71" rx="6.5" ry="3.8" fill="#F8BBD0" opacity="0.9"/>
+                    <path d="M102 72 L104 70 M106 72 L108 70" stroke="#C96D90" stroke-width="1.3" stroke-linecap="round"/>
+                    <!-- รอยยิ้ม -->
+                    <path d="M84 72 Q90 79 96 72" stroke="#5A4A42" stroke-width="2.4" stroke-linecap="round"/>
+                    <!-- ประกายดาวรอบตัว -->
+                    <path d="M140 60 L143 52 L146 60 L154 63 L146 66 L143 74 L140 66 L132 63 Z" fill="#FFEE58" stroke="#5A4A42" stroke-width="1.8"/>
+                    <path d="M34 74 L36 68 L38 74 L44 76 L38 78 L36 84 L34 78 L28 76 Z" fill="#93C5FD" stroke="#5A4A42" stroke-width="1.6"/>
+                </svg>`
+            },
+            overweight: {
+                name: "ท้าวกุเวรจ้ำม่ำมหาลาภ",
+                desc: "องค์เทพผู้เปี่ยมด้วยความอุดมสมบูรณ์ อิ่มเอมด้วยโภคทรัพย์และอาหารทิพย์",
+                svg: `
+                <svg class="w-44 h-48 sm:w-52 sm:h-56 animate-float doodle-sticker" viewBox="0 0 180 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="90" cy="100" r="70" fill="#FEF3C7" opacity="0.7"/>
+                    <!-- ใบบัวเขียวรองนั่ง -->
+                    <ellipse cx="90" cy="166" rx="58" ry="16" fill="#9ECA7E" stroke="#5A4A42" stroke-width="2.6"/>
+                    <!-- ชฎาทอง -->
+                    <path d="M74 36 L90 8 L106 36 Z" fill="#FFD54F" stroke="#5A4A42" stroke-width="2.5" stroke-linejoin="round"/>
+                    <!-- แขนอวบอิ่ม -->
+                    <path d="M58 92 Q36 112 44 134" stroke="#FDE0C5" stroke-width="14" stroke-linecap="round"/>
+                    <path d="M122 92 Q144 112 136 134" stroke="#FDE0C5" stroke-width="14" stroke-linecap="round"/>
+                    <!-- ลำตัวจ้ำม่ำมีพุงน่ารัก -->
+                    <path d="M58 84 C58 78 122 78 122 84 C134 110 130 136 118 144 L62 144 C50 136 46 110 58 84 Z" fill="#FFF8E1" stroke="#5A4A42" stroke-width="2.8" stroke-linejoin="round"/>
+                    <!-- โจงกระเบนสีเขียวพาสเทล -->
+                    <path d="M54 136 Q90 152 126 136 L130 166 L100 166 L90 150 L80 166 L50 166 Z" fill="#A5D6A7" stroke="#5A4A42" stroke-width="2.6" stroke-linejoin="round"/>
+                    <!-- สายสังวาลย์ทอง -->
+                    <path d="M62 84 Q90 116 118 84" stroke="#FFD54F" stroke-width="7" fill="none" stroke-linecap="round"/>
+                    <!-- สะดือ -->
+                    <circle cx="90" cy="124" r="3" fill="#E6A15C"/>
+                    <!-- ใบหน้าอวบอิ่มน่ารัก -->
+                    <path d="M62 58 C62 36 118 36 118 58 C118 76 106 86 90 86 C74 86 62 76 62 58 Z" fill="#FFFFFF" stroke="#5A4A42" stroke-width="2.8"/>
+                    <!-- ตาหลับยิ้มใจดี -->
+                    <path d="M74 60 Q79 65 84 60" stroke="#5A4A42" stroke-width="2.8" stroke-linecap="round"/>
+                    <path d="M96 60 Q101 65 106 60" stroke="#5A4A42" stroke-width="2.8" stroke-linecap="round"/>
+                    <!-- แก้มขีดชมพู -->
+                    <ellipse cx="72" cy="70" rx="7.5" ry="4.5" fill="#F8BBD0" opacity="0.9"/>
+                    <path d="M69 71 L71 69 M73 71 L75 69" stroke="#C96D90" stroke-width="1.4" stroke-linecap="round"/>
+                    <ellipse cx="108" cy="70" rx="7.5" ry="4.5" fill="#F8BBD0" opacity="0.9"/>
+                    <path d="M105 71 L107 69 M109 71 L111 69" stroke="#C96D90" stroke-width="1.4" stroke-linecap="round"/>
+                    <!-- ปากยิ้มกว้าง -->
+                    <path d="M84 72 Q90 80 96 72" stroke="#5A4A42" stroke-width="2.5" stroke-linecap="round"/>
+                    <!-- ดาวทอง & ถุงเงินมหาลาภ -->
+                    <path d="M142 74 L145 64 L148 74 L158 77 L148 80 L145 90 L142 80 L132 77 Z" fill="#FFEE58" stroke="#5A4A42" stroke-width="1.8"/>
+                    <path d="M34 86 L36 78 L38 86 L46 88 L38 90 L36 98 L34 90 L26 88 Z" fill="#FFEE58" stroke="#5A4A42" stroke-width="1.6"/>
+                </svg>`
+            }
+        };
+
+        // ฟังก์ชันสร้างเอฟเฟกต์ฟุ้งๆ สไตล์ไทยเมื่อกดปุ่มบัวเสี่ยงทาย
+        function triggerLotusEffect(e) {
+            const btn = document.getElementById('lotusBtn');
+            const rect = btn.getBoundingClientRect();
+            const originX = rect.left + rect.width / 2;
+            const originY = rect.top + rect.height / 2;
+
+            // 1. สร้างคลื่นแสงวงกว้าง (Lotus Ripple)
+            const ripple = document.createElement('div');
+            ripple.className = 'lotus-ripple';
+            ripple.style.left = `${originX}px`;
+            ripple.style.top = `${originY}px`;
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 1200);
+
+            // 2. โปรยกลีบบัวและประกายทอง
+            const symbols = ['🪷', '🌸', '✨', '🌼', '💫'];
+            for (let i = 0; i < 24; i++) {
+                const p = document.createElement('div');
+                p.className = 'petal-particle';
+                p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                
+                const angle = Math.random() * Math.PI * 2;
+                const dist = 100 + Math.random() * 240;
+                const tx = Math.cos(angle) * dist;
+                const ty = Math.sin(angle) * dist - 60;
+                const rot = (Math.random() - 0.5) * 720;
+                const dur = 1.2 + Math.random() * 1.2;
+
+                p.style.left = `${originX}px`;
+                p.style.top = `${originY}px`;
+                p.style.setProperty('--tx', `${tx}px`);
+                p.style.setProperty('--ty', `${ty}px`);
+                p.style.setProperty('--rot', `${rot}deg`);
+                p.style.setProperty('--dur', `${dur}s`);
+
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), dur * 1000);
+            }
+        }
+
+        // จัดการเมื่อกดส่งฟอร์ม "บัวเสี่ยงทาย"
+        document.getElementById('calcForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            triggerLotusEffect(e);
+
+            // ดึงค่าจากฟอร์ม
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const age = parseInt(document.getElementById('age').value, 10);
+            const gender = document.getElementById('gender').value;
+            const activity = parseFloat(document.getElementById('activity').value);
+
+            const initialState = document.getElementById('initialState');
+            const errorState = document.getElementById('errorState');
+            const successState = document.getElementById('successState');
+
+            // ตรวจสอบความถูกต้องของข้อมูล
+            if (
+                isNaN(weight) || weight <= 0 || weight > 500 ||
+                isNaN(height) || height <= 0 || height > 300 ||
+                isNaN(age) || age <= 0 || age > 120 ||
+                !gender || isNaN(activity)
+            ) {
+                initialState.classList.add('hidden');
+                successState.classList.add('hidden');
+                errorState.classList.remove('hidden');
+                
+                // รีสตาร์ทแอนิเมชัน
+                errorState.style.animation = 'none';
+                errorState.offsetHeight; 
+                errorState.style.animation = null;
+                return;
+            }
+
+            // คำนวณ BMI = น้ำหนัก(kg) / (ส่วนสูง(cm)/100)^2
+            const heightM = height / 100;
+            const bmi = weight / (heightM * heightM);
+
+            // คำนวณ BMR ด้วยสูตร Mifflin-St Jeor
+            let bmr = 0;
+            if (gender === 'male') {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) + 5;
+            } else {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) - 161;
+            }
+
+            // คำนวณ TDEE = BMR * ตัวคูณกิจกรรม
+            const tdee = bmr * activity;
+
+            // แสดงผลตัวเลข
+            document.getElementById('bmiValue').textContent = bmi.toFixed(2);
+            document.getElementById('tdeeValue').textContent = Math.round(tdee).toLocaleString();
+            document.getElementById('bmrValue').textContent = `BMR: ${Math.round(bmr).toLocaleString()} kcal/วัน`;
+
+            // แจ้งเตือนอายุต่ำกว่า 18 ปี
+            const underageWarning = document.getElementById('underageWarning');
+            if (age < 18) {
+                underageWarning.classList.remove('hidden');
+            } else {
+                underageWarning.classList.add('hidden');
+            }
+
+            // จัดกลุ่มผลลัพธ์ตามเกณฑ์ BMI ผู้ใหญ่ (อ้างอิงเกณฑ์เอเชีย/ไทย)
+            let deityKey = 'normal';
+            let categoryText = '';
+            let categoryClass = '';
+            let monkTitle = '';
+            let monkBlessing = '';
+
+            if (bmi < 18.5) {
+                deityKey = 'underweight';
+                categoryText = 'ผอม / น้ำหนักน้อย';
+                categoryClass = 'text-sky-700 bg-sky-100';
+                monkTitle = '🙏 พระสงฆ์อวยพรให้เจริญอาหาร';
+                monkBlessing = 'เจริญพรโยม... ขอให้โยมทานอาหารที่มีประโยชน์ให้ครบ 5 หมู่ เสริมสร้างเรี่ยวแรงและกล้ามเนื้อให้สมบูรณ์แข็งแรง ปลอดภัยจากโรคภัยทั้งปวง สาธุนะโยม!';
+            } else if (bmi >= 18.5 && bmi <= 22.9) {
+                deityKey = 'normal';
+                categoryText = 'สมส่วน / ปกติ';
+                categoryClass = 'text-emerald-700 bg-emerald-100';
+                monkTitle = '🙏 พระสงฆ์อวยพรอันประเสริฐ';
+                monkBlessing = 'สาธุ... รูปกายโยมสมส่วนงดงามยิ่งนัก ขอให้รักษาสมดุลการกินและการออกกำลังกายเช่นนี้ต่อไป ขอให้สุขภาพแข็งแรง จิตใจเบิกบาน ร่มเย็นเป็นสุขตลอดกาล!';
+            } else {
+                deityKey = 'overweight';
+                categoryText = bmi <= 24.9 ? 'ท้วม / เริ่มอ้วน' : 'อ้วน / น้ำหนักเกิน';
+                categoryClass = 'text-rose-700 bg-rose-100';
+                monkTitle = '🔮 พระสงฆ์ปัดเป่าสิ่งชั่วร้าย!';
+                monkBlessing = 'โอมเพี้ยง! อาตมาขอปัดเป่าความขี้เกียจ ของหวาน ของมัน และหมูกระทะยามดึกให้ออกไปจากชีวิตโยมเสียบัดนี้! ขอให้โยมมีสติในการกิน ขยับกายบ่อยๆ เพื่อสุขภาพที่ดียิ่งขึ้นนะโยม!';
+            }
+
+            // อัปเดต UI สิ่งศักดิ์สิทธิ์
+            const selectedDeity = deities[deityKey];
+            document.getElementById('deityContainer').innerHTML = selectedDeity.svg;
+            document.getElementById('deityName').textContent = selectedDeity.name;
+            document.getElementById('deityDesc').textContent = selectedDeity.desc;
+
+            // อัปเดตป้ายเกณฑ์ BMI
+            const bmiCatEl = document.getElementById('bmiCategory');
+            bmiCatEl.textContent = categoryText;
+            bmiCatEl.className = `text-xs font-semibold mt-1 px-2.5 py-0.5 rounded-full inline-block ${categoryClass}`;
+
+            // อัปเดตคำอวยพร/ปัดเป่าของพระ
+            document.getElementById('monkTitle').textContent = monkTitle;
+            document.getElementById('monkBlessing').textContent = monkBlessing;
+
+            // แสดงผลลัพธ์
+            initialState.classList.add('hidden');
+            errorState.classList.add('hidden');
+            successState.classList.remove('hidden');
+
+            // บันทึกผลลัพธ์ล่าสุดลง localStorage เพื่อให้ Health AI Chatbot นำไปใช้วิเคราะห์ได้
+            const latestHealthData = {
+                weight: weight,
+                height: height,
+                age: age,
+                gender: gender,
+                activity: activity,
+                bmi: parseFloat(bmi.toFixed(2)),
+                bmr: Math.round(bmr),
+                tdee: Math.round(tdee),
+                category: categoryText,
+                deityName: selectedDeity.name,
+                updatedAt: new Date().toLocaleString('th-TH')
+            };
+            localStorage.setItem('siamHealthData', JSON.stringify(latestHealthData));
+
+            // รีสตาร์ทแอนิเมชันเมื่อกดซ้ำ
+            successState.style.animation = 'none';
+            successState.offsetHeight;
+            successState.style.animation = null;
+
+            // เลื่อนหน้าจอลงหาผลลัพธ์อัตโนมัติบนมือถือ
+            if (window.innerWidth < 1024) {
+                document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+
+        // ==================== ระบบ Health AI Chatbot (Keyword Scoring + localStorage) ====================
+        (function initHealthChatbot() {
+            const toggleChatBtn = document.getElementById('toggleChatBtn');
+            const closeChatBtn = document.getElementById('closeChatBtn');
+            const clearChatBtn = document.getElementById('clearChatBtn');
+            const chatWindow = document.getElementById('chatWindow');
+            const chatMessages = document.getElementById('chatMessages');
+            const chatForm = document.getElementById('chatForm');
+            const chatInput = document.getElementById('chatInput');
+            const CHAT_STORAGE_KEY = 'siamHealthChatHistory';
+
+            // ฟังก์ชันช่วยสุ่มคำตอบจาก Array ให้ดูมีชีวิตชีวา ไม่ซ้ำจำเจ
+            const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+            // ฐานความรู้ขนาดใหญ่: ครอบคลุมทั้งสุขภาพ โภชนาการ และการคุยเล่นสไตล์ไทย
+            const knowledgeBase = [
+                // --- หมวดวิเคราะห์ผลจากระบบเดิม ---
+                {
+                    id: 'analyze_user',
+                    keywords: ['ผลของฉัน', 'วิเคราะห์', 'ค่าของฉัน', 'ของฉัน', 'bmi ฉัน', 'tdee ฉัน', 'สรุปผล', 'ผลลัพธ์', 'ทายผล', 'เช็กผล'],
+                    weight: 3.5,
+                    respond: () => {
+                        const raw = localStorage.getItem('siamHealthData');
+                        if (!raw) {
+                            return '🙏 ยังไม่พบข้อมูลธาตุกายของท่านในตำราเลยเจ้าค่ะ โปรดกรอกน้ำหนัก ส่วนสูง อายุ เพศ และระดับกิจกรรมทางฝั่งขวา แล้วกดปุ่ม <strong>"บัวเสี่ยงทาย"</strong> ก่อนนะเจ้าคะ แล้วข้าจะช่วยวิเคราะห์ให้ทันที!';
+                        }
+                        const d = JSON.parse(raw);
+                        let advice = '';
+                        if (d.bmi < 18.5) {
+                            advice = `ท่านมีน้ำหนักน้อยกว่าเกณฑ์ ควรทานอาหารเพิ่มพลังงานให้มากกว่า TDEE เล็กน้อย (ประมาณ <strong>${(d.tdee + 300).toLocaleString()} kcal/วัน</strong>) และเน้นโปรตีนกับไขมันดีนะเจ้าคะ`;
+                        } else if (d.bmi <= 22.9) {
+                            advice = `ยอดเยี่ยมมากเจ้าค่ะ! รูปร่างท่านสมส่วนดีแล้ว รักษาพลังงานใกล้เคียง TDEE (<strong>${d.tdee.toLocaleString()} kcal/วัน</strong>) และออกกำลังกายสม่ำเสมอต่อไปนะเจ้าคะ`;
+                        } else {
+                            advice = `ท่านมีน้ำหนักเกินเกณฑ์เล็กน้อย หากต้องการลดน้ำหนักอย่างปลอดภัย แนะนำให้ทานน้อยกว่า TDEE ประมาณ 300-500 kcal (ราว <strong>${Math.max(1200, d.tdee - 400).toLocaleString()} kcal/วัน</strong>) ควบคู่กับการขยับร่างกายนะเจ้าคะ`;
+                        }
+                        const ageNote = d.age < 18 ? '<br>⚠️ <em>หมายเหตุ: อายุท่านต่ำกว่า 18 ปี ค่านี้เป็นเพียงการประมาณการ ไม่เหมาะกับสูตรผู้ใหญ่นะเจ้าคะ</em>' : '';
+                        return `📊 <strong>ผลวิเคราะห์ธาตุกายล่าสุดของท่าน</strong> (${d.deityName})<br>• <strong>BMI:</strong> ${d.bmi.toFixed(2)} (${d.category})<br>• <strong>BMR:</strong> ${d.bmr.toLocaleString()} kcal/วัน<br>• <strong>TDEE:</strong> ${d.tdee.toLocaleString()} kcal/วัน<br><br>💡 <strong>คำแนะนำ:</strong> ${advice}${ageNote}`;
+                    }
+                },
+                // --- หมวดความรู้สุขภาพ & โภชนาการ ---
+                {
+                    id: 'bmi_info',
+                    keywords: ['bmi', 'ดัชนีมวลกาย', 'สูตร bmi', 'คำนวณ bmi', 'คืออะไร', 'เกณฑ์ bmi'],
+                    weight: 2.5,
+                    respond: () => '⚖️ <strong>BMI (Body Mass Index)</strong> คือ ดัชนีมวลกาย ใช้ประเมินความสมดุลระหว่างน้ำหนักและส่วนสูง สูตรคือ:<br><code>น้ำหนัก (kg) ÷ (ส่วนสูง (m))²</code><br><br><strong>เกณฑ์สำหรับผู้ใหญ่เอเชีย/ไทย:</strong><br>• น้อยกว่า 18.5 = ผอม / น้ำหนักน้อย<br>• 18.5 – 22.9 = สมส่วน / ปกติ<br>• 23.0 – 24.9 = ท้วม / เริ่มอ้วน<br>• 25.0 ขึ้นไป = อ้วน / น้ำหนักเกิน'
+                },
+                {
+                    id: 'tdee_info',
+                    keywords: ['tdee', 'bmr', 'พลังงาน', 'แคลอรี่', 'แคล', 'kcal', 'mifflin', 'เผาผลาญ'],
+                    weight: 2.5,
+                    respond: () => '🔥 <strong>BMR</strong> คือพลังงานขั้นต่ำที่ร่างกายใช้ขณะพัก (คำนวณด้วยสูตร Mifflin-St Jeor)<br>ส่วน <strong>TDEE (Total Daily Energy Expenditure)</strong> คือพลังงานทั้งหมดที่ใช้ใน 1 วัน = <code>BMR × ตัวคูณกิจกรรม</code><br><br>หากกินเท่ากับ TDEE น้ำหนักจะคงที่ | กินน้อยกว่า = ลดน้ำหนัก | กินมากกว่า = เพิ่มน้ำหนักเจ้าค่ะ'
+                },
+                {
+                    id: 'lose_weight',
+                    keywords: ['ลดน้ำหนัก', 'ลดความอ้วน', 'อ้วน', 'ผอมลง', 'ลดไขมัน', 'ลดพุง', 'คุมอาหาร', 'ไดเอท', 'ลดหุ่น'],
+                    weight: 2.5,
+                    respond: () => {
+                        const raw = localStorage.getItem('siamHealthData');
+                        let targetText = 'แนะนำให้ลดพลังงานลงจาก TDEE ประมาณ <strong>300–500 kcal/วัน</strong>';
+                        if (raw) {
+                            const d = JSON.parse(raw);
+                            const low = Math.max(1200, d.tdee - 500);
+                            const high = Math.max(1200, d.tdee - 300);
+                            targetText = `จาก TDEE ของท่าน (${d.tdee.toLocaleString()} kcal) เป้าหมายที่เหมาะสมคือประมาณ <strong>${low.toLocaleString()} – ${high.toLocaleString()} kcal/วัน</strong>`;
+                        }
+                        return `🥗 <strong>แนวทางการลดน้ำหนักอย่างสุขภาพดี:</strong><br>1. ${targetText}<br>2. ลดของหวาน ของทอด น้ำหวาน และอาหารแปรรูป<br>3. เพิ่มโปรตีนและผักใบเขียวเพื่อให้อิ่มนาน<br>4. ออกกำลังกายแบบคาร์ดิโอสลับเวทเทรนนิ่ง 3–5 วัน/สัปดาห์<br>5. นอนหลับให้เพียงพอ 7–8 ชั่วโมงเจ้าค่ะ`;
+                    }
+                },
+                {
+                    id: 'gain_weight',
+                    keywords: ['เพิ่มน้ำหนัก', 'ผอม', 'น้ำหนักน้อย', 'เพิ่มกล้าม', 'อยากอ้วน', 'ตัวเล็ก', 'ผอมเกิน'],
+                    weight: 2.5,
+                    respond: () => {
+                        const raw = localStorage.getItem('siamHealthData');
+                        let targetText = 'แนะนำให้ทานพลังงานมากกว่า TDEE ประมาณ <strong>300–500 kcal/วัน</strong>';
+                        if (raw) {
+                            const d = JSON.parse(raw);
+                            targetText = `จาก TDEE ของท่าน (${d.tdee.toLocaleString()} kcal) แนะนำให้ทานประมาณ <strong>${(d.tdee + 300).toLocaleString()} – ${(d.tdee + 500).toLocaleString()} kcal/วัน</strong>`;
+                        }
+                        return `🍚 <strong>แนวทางการเพิ่มน้ำหนักอย่างแข็งแรง:</strong><br>1. ${targetText}<br>2. แบ่งมื้ออาหารเป็น 4–5 มื้อย่อยต่อวัน<br>3. เลือกไขมันดี เช่น อะโวคาโด ถั่ว น้ำมันมะกอก และโปรตีนคุณภาพสูง<br>4. ฝึกเวทเทรนนิ่งเพื่อเสริมสร้างมวลกล้ามเนื้อนะเจ้าคะ`;
+                    }
+                },
+                {
+                    id: 'exercise',
+                    keywords: ['ออกกำลังกาย', 'วิ่ง', 'เดิน', 'โยคะ', 'เวท', 'ฟิตเนส', 'คาร์ดิโอ', 'ขยับ', 'ปวดเมื่อย', 'ยืดเส้น'],
+                    weight: 2,
+                    respond: () => '🏃‍♀️ <strong>คำแนะนำการออกกำลังกาย:</strong><br>• <strong>คาร์ดิโอ</strong> (เดินเร็ว วิ่ง ปั่นจักรยาน ว่ายน้ำ) 150 นาที/สัปดาห์ ช่วยเผาผลาญและบำรุงหัวใจ<br>• <strong>เวทเทรนนิ่ง</strong> 2–3 วัน/สัปดาห์ ช่วยสร้างกล้ามเนื้อและเพิ่มอัตราการเผาผลาญ (BMR)<br>• ยืดเหยียดกล้ามเนื้อก่อนและหลังเสมอเพื่อลดการบาดเจ็บเจ้าค่ะ'
+                },
+                {
+                    id: 'protein_nutrition',
+                    keywords: ['โปรตีน', 'คาร์บ', 'แป้ง', 'ไขมัน', 'ผัก', 'ผลไม้', 'วิตามิน', 'อาหารคลีน', 'กินอะไรดี'],
+                    weight: 2,
+                    respond: () => pick([
+                        '🥗 หลักการจานอาหารสุขภาพ <strong>2:1:1</strong> ง่ายมากเจ้าค่ะ: แบ่งจานเป็น <strong>ผัก 2 ส่วน</strong> + <strong>ข้าว/แป้งไม่ขัดสี 1 ส่วน</strong> + <strong>โปรตีนคุณภาพดี 1 ส่วน</strong> (อกไก่ ปลา ไข่ เต้าหู้) เท่านี้ก็ได้สารอาหารครบถ้วนแล้ว!',
+                        '🥚 ปริมาณโปรตีนที่แนะนำต่อวันสำหรับคนทั่วไปคือประมาณ <strong>0.8 – 1.2 กรัม ต่อน้ำหนักตัว 1 กิโลกรัม</strong> หากออกกำลังกายหนักสามารถเพิ่มเป็น 1.6–2.0 กรัมได้นะเจ้าคะ'
+                    ])
+                },
+                {
+                    id: 'water_sleep',
+                    keywords: ['น้ำ', 'ดื่มน้ำ', 'นอน', 'พักผ่อน', 'ง่วง', 'นอนไม่หลับ', 'อดนอน'],
+                    weight: 2,
+                    respond: () => pick([
+                        '💧 <strong>การดูแลธาตุกายพื้นฐาน:</strong> ดื่มน้ำเปล่าวันละประมาณ 8 แก้ว (หรือ 30–35 มล. ต่อน้ำหนักตัว 1 กก.) และนอนหลับให้ได้ 7–8 ชั่วโมงต่อคืนนะเจ้าคะ',
+                        '🌙 หากนอนน้อยกว่าระดับปกติ ฮอร์โมนความหิว (Ghrelin) จะพุ่งสูงขึ้น ทำให้โหยของหวานในวันรุ่งขึ้นได้ง่าย คืนนี้อย่าลืมเข้านอนเร็วขึ้นสักนิดนะเจ้าคะ!'
+                    ])
+                },
+                // --- หมวดคุยเล่นเรื่องอาหารอร่อยๆ ---
+                {
+                    id: 'fun_food',
+                    keywords: ['หมูกระทะ', 'ชาบู', 'ชานม', 'ไข่มุก', 'กาแฟ', 'ของหวาน', 'เค้ก', 'ส้มตำ', 'ไก่ทอด', 'หิว', 'มื้อดึก', 'กินข้าว'],
+                    weight: 2.2,
+                    respond: () => pick([
+                        '🍲 โอ้โห... พูดถึงของอร่อยแล้วน้ำลายสอเลยเจ้าค่ะ! กินได้นะเจ้าคะไม่ห้าม แต่อย่าลืมเน้นผักสดๆ ดื่มน้ำเปล่าตามเยอะๆ และพรุ่งนี้ค่อยขยับกายเผาผลาญเพิ่มสัก 20 นาที แฮปปี้ทั้งกายทั้งใจ!',
+                        '🧋 ชานมไข่มุกหวานน้อยคือทางรอดของชาวสยามเจ้าค่ะ! ลองสั่งหวาน 25% หรือเพิ่มบุกแทนไข่มุกดู จะช่วยลดน้ำตาลไปได้เยอะเลยนะเจ้าคะ',
+                        '😋 กองทัพต้องเดินด้วยท้องเจ้าค่ะ! แต่หากเป็นมื้อดึกเกินไป ลองเลือกเป็นนมอุ่นๆ ไข่ต้ม หรือผลไม้น้ำตาลน้อย อย่างฝรั่งหรือแก้วมังกร จะได้ไม่หนักท้องก่อนนอนนะเจ้าคะ',
+                        '🔥 หมูกระทะจะเยียวยาทุกสิ่ง! แต่ระวังน้ำจิ้มหวานๆ กับสามชั้นนะเจ้าคะ เน้นหมูสันนอก ไก่ ผักกาดขาว และซดน้ำซุปเบาๆ ท้าวกุเวรจ้ำม่ำจะได้ไม่อิจฉา!'
+                    ])
+                },
+                // --- หมวดคุยเล่น ทักทาย แนะนำตัว ---
+                {
+                    id: 'greeting',
+                    keywords: ['สวัสดี', 'หวัดดี', 'ดีจ้า', 'ดีครับ', 'ดีค่ะ', 'hello', 'hi', 'ทักทาย', 'ตื่นยัง', 'อยู่ไหม'],
+                    weight: 1.5,
+                    respond: () => pick([
+                        '🌸 สวัสดีเจ้าค่ะ! ข้าคือ <strong>Health AI แห่งสยาม</strong> วันนี้ธาตุกายและจิตใจเป็นอย่างไรบ้างเจ้าคะ? อยากถามเรื่องสุขภาพหรือชวนคุยเล่นก็จัดมาได้เลย!',
+                        '🪷 นมัสการทักทายเจ้าค่ะ! วันนี้ดื่มน้ำครบหรือยังเอ่ย? มีอะไรให้ข้าช่วยวิเคราะห์ <strong>BMI/TDEE</strong> หรืออยากเม้ามอยเรื่องไหน บอกมาได้เลยนะเจ้าคะ',
+                        '✨ ยินดีต้อนรับสู่ตำราพิเศษแห่งสยามเจ้าค่ะ! กดคำถามด่วนหรือพิมพ์คุยเล่นกับข้าได้ตามสบายเลยนะเจ้าคะ'
+                    ])
+                },
+                {
+                    id: 'bot_identity',
+                    keywords: ['ชื่ออะไร', 'เป็นใคร', 'ใครสร้าง', 'ทำอะไรได้บ้าง', 'เก่งจัง', 'น่ารัก', 'ชม'],
+                    weight: 2,
+                    respond: () => pick([
+                        '🪷 ข้าคือ <strong>Health AI แห่งสยาม</strong> ผู้พิทักษ์ความรู้ประจำตำราพิเศษนี้เจ้าค่ะ! ช่วยได้ทั้งอธิบาย BMI/TDEE แนะนำสุขภาพ และเป็นเพื่อนคุยเล่นแก้เหงาตลอด 24 ชั่วโมงเลยเจ้าค่ะ',
+                        '🥰 ขอบคุณที่ชมนะเจ้าคะ! เขินจนกลีบบัวร่วงเลยเนี่ย มีคำถามสุขภาพหรืออยากระบายอะไร ทักข้าได้เสมอเลยนะเจ้าคะ'
+                    ])
+                },
+                // --- หมวดอารมณ์ ความเครียด กำลังใจ ---
+                {
+                    id: 'tired_stress',
+                    keywords: ['เหนื่อย', 'ท้อ', 'เครียด', 'เบื่อ', 'ขี้เกียจ', 'เศร้า', 'ร้องไห้', 'ไม่ไหว', 'หมดแรง', 'งอแง', 'ปวดหัว'],
+                    weight: 2.2,
+                    respond: () => pick([
+                        '🫂 กอดๆ นะเจ้าคะ วันนี้ท่านคงเหนื่อยมามากเลย ลองพักสายตาจากหน้าจอ สูดหายใจเข้าลึกๆ ช้าๆ 5 วินาที แล้วจิบน้ำอุ่นสักแก้วนะเจ้าคะ พรุ่งนี้จะเป็นวันที่ดีขึ้นแน่นอน 🌸',
+                        '✨ ขี้เกียจได้แต่อย่านานนะเจ้าคะ! หากวันนี้ไม่อยากออกกำลังกายหนัก แค่ยืดเหยียดบ่าไหล่เบาๆ หรือเดินเล่นชมวิว 10 นาที ก็นับว่าเก่งมากแล้วเจ้าค่ะ',
+                        '🪷 ใจเย็นๆ นะเจ้าคะ ทุกอย่างมีทางออกเสมอ อย่าลืมใจดีกับตัวเองบ้างนะเจ้าคะ หากเครียดลองเปิดเพลงสบายๆ ฟังสักเพลงแล้วปล่อยใจล่องลอยเหมือนกลีบบัวในสระดูนะเจ้าคะ'
+                    ])
+                },
+                // --- หมวดความรัก ดวงชะตา คุยเล่นสนุกๆ ---
+                {
+                    id: 'love_fortune',
+                    keywords: ['ความรัก', 'แฟน', 'เหงา', 'โสด', 'แอบชอบ', 'ดวง', 'รวย', 'หวย', 'เลขเด็ด', 'ทำนาย'],
+                    weight: 2,
+                    respond: () => pick([
+                        '💖 เรื่องความรัก ตำราอาจทำนายได้ไม่แม่นเท่าใจท่านนะเจ้าคะ... แต่ที่แน่ๆ หากท่านรักตัวเอง ดูแลสุขภาพให้สดใส เดี๋ยวคนดีๆ ก็จะถูกดึงดูดเข้ามาเองเจ้าค่ะ!',
+                        '🔮 โอมเพี้ยง! ดวงวันนี้บอกว่า <strong>“สุขภาพดีคือลาภอันประเสริฐ”</strong> ส่วนเลขเด็ด... ลองเอาค่า BMI ของท่านไปลุ้นดูเล่นๆ นะเจ้าคะ (แต่อย่าจริงจังเกินไปนะ เดี๋ยวข้าโดนดุ 🤭)',
+                        '🌸 ความโสดทำให้เรามีเวลาดูแลตัวเองมากขึ้นเจ้าค่ะ ลองไปวิ่งที่สวนหรือเข้าฟิตเนส ไม่แน่... อาจเจอเนื้อคู่แถวลู่วิ่งก็ได้นะเจ้าคะ!'
+                    ])
+                },
+                // --- หมวดสภาพอากาศ / ขอบคุณ / ลาก่อน ---
+                {
+                    id: 'weather',
+                    keywords: ['ร้อน', 'หนาว', 'ฝนตก', 'อากาศ', 'แดด', 'เมืองไทย'],
+                    weight: 1.8,
+                    respond: () => pick([
+                        '☀️ แดดเมืองไทยร้อนแรงยิ่งนัก! ออกข้างนอกอย่าลืมทากันแดด พกร่ม และดื่มน้ำชดเชยเหงื่อเยอะๆ นะเจ้าคะ ระวังฮีทสโตรกด้วย!',
+                        '🌧️ ฝนตกอากาศเย็นสบาย นอนห่มผ้าอุ่นๆ หรือจิบชาร้อนๆ ฟินที่สุดเลยเจ้าค่ะ แต่อย่าลืมระวังเป็นหวัดและงดเดินตากฝนนะเจ้าคะ'
+                    ])
+                },
+                {
+                    id: 'thanks_bye',
+                    keywords: ['ขอบคุณ', 'ขอบใจ', 'แต้งกิ้ว', 'บ๊ายบาย', 'บาย', 'ไปแล้ว', 'ฝันดี', 'ไปนอน'],
+                    weight: 1.5,
+                    respond: () => pick([
+                        '🙏 ยินดีรับใช้ยิ่งนักเจ้าค่ะ! ขอให้ท่านมีสุขภาพแข็งแรง สดใส เบิกบานใจตลอดวันนะเจ้าคะ 🌸',
+                        '🌙 ฝันดีนะเจ้าคะ! ขอให้ค่ำคืนนี้หลับสนิท ตื่นมาพร้อมพลังงานเต็มเปี่ยม พรุ่งนี้แวะมาคุยเล่นกันใหม่นะเจ้าคะ ✨'
+                    ])
+                }
+            ];
+
+            // ฟังก์ชันวิเคราะห์คำสำคัญในข้อความและให้คะแนนจับคู่ฐานความรู้
+            function findBestAnswer(userText) {
+                const normalized = userText.toLowerCase().trim();
+                let bestMatch = null;
+                let highestScore = 0;
+
+                for (const item of knowledgeBase) {
+                    let score = 0;
+                    for (const kw of item.keywords) {
+                        if (normalized.includes(kw.toLowerCase())) {
+                            // ยิ่งคำสำคัญยาวและตรงมาก ยิ่งได้คะแนนความสำคัญสูง
+                            score += item.weight + (kw.length * 0.15);
+                        }
+                    }
+                    if (score > highestScore) {
+                        highestScore = score;
+                        bestMatch = item;
+                    }
+                }
+
+                if (bestMatch && highestScore > 0) {
+                    return bestMatch.respond();
+                }
+
+                // คำตอบกรณีไม่ตรงคำสำคัญ (สุ่มให้ดูเป็นธรรมชาติและชวนคุยต่อ)
+                return pick([
+                    '🤔 อุ๊ย คำถามนี้ลึกซึ้งเกินตำราไปนิดนึงเจ้าค่ะ... แต่ท่านลองถามเรื่อง <strong>"วิเคราะห์ผลของฉัน"</strong>, <strong>"BMI คืออะไร"</strong>, <strong>"อยากลดน้ำหนัก"</strong> หรือจะชวนคุยเรื่อง <strong>"หมูกระทะ"</strong>, <strong>"เหนื่อย"</strong>, <strong>"ดวง/ความรัก"</strong> ก็ได้นะเจ้าคะ!',
+                    '🌸 ข้ายังเรียนรู้อยู่นะเจ้าคะเลยอาจตอบไม่ตรงเป๊ะ ลองพิมพ์สั้นๆ เกี่ยวกับสุขภาพ การกิน การนอน หรือเล่าให้ฟังหน่อยได้ไหมเจ้าคะว่าวันนี้เป็นอย่างไรบ้าง?',
+                    '🪷 อื้มม... เรื่องนี้น่าสนใจดีนะเจ้าคะ ถ้าเกี่ยวกับสุขภาพ ลองถามเรื่องพลังงาน (TDEE) โปรตีน หรือการออกกำลังกายดูนะเจ้าคะ ข้าพร้อมตอบเต็มที่เลย!'
+                ]);
+            }
+
+            // แสดงข้อความในหน้าต่างแชท
+            function appendMessage(sender, htmlContent, shouldSave = true) {
+                const wrapper = document.createElement('div');
+                wrapper.className = sender === 'user' ? 'flex justify-end' : 'flex justify-start items-end gap-2';
+
+                if (sender === 'user') {
+                    wrapper.innerHTML = `
+                        <div class="bg-gradient-to-br from-siam-pinkDark to-siam-pinkDeep text-white px-3.5 py-2.5 rounded-2xl rounded-br-sm max-w-[82%] shadow-sm leading-relaxed break-words">
+                            ${escapeHtml(htmlContent)}
+                        </div>
+                    `;
+                } else {
+                    wrapper.innerHTML = `
+                        <div class="w-7 h-7 rounded-full bg-siam-pink flex items-center justify-center text-sm flex-shrink-0 border border-white shadow-sm">
+                            🪷
+                        </div>
+                        <div class="bg-white border border-siam-green text-siam-text px-3.5 py-2.5 rounded-2xl rounded-bl-sm max-w-[82%] shadow-sm leading-relaxed break-words">
+                            ${htmlContent}
+                        </div>
+                    `;
+                }
+
+                chatMessages.appendChild(wrapper);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+
+                if (shouldSave) {
+                    saveHistory(sender, htmlContent);
+                }
+            }
+
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            function saveHistory(sender, content) {
+                try {
+                    const history = JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY) || '[]');
+                    history.push({ sender, content });
+                    // จำกัดเก็บไม่เกิน 40 ข้อความล่าสุดเพื่อไม่ให้เปลืองพื้นที่
+                    if (history.length > 40) history.shift();
+                    localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(history));
+                } catch (e) {
+                    console.warn('ไม่สามารถบันทึกประวัติแชทได้:', e);
+                }
+            }
+
+            function loadHistory() {
+                try {
+                    const history = JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY) || '[]');
+                    chatMessages.innerHTML = '';
+                    if (history.length === 0) {
+                        appendMessage('bot', '🌸 สวัสดีเจ้าค่ะ! ข้าคือ <strong>Health AI แห่งสยาม</strong> พร้อมช่วยตอบคำถามสุขภาพและวิเคราะห์ค่า <strong>BMI / TDEE</strong> ของท่านแล้วนะเจ้าคะ ลองกดปุ่มคำถามด่วนด้านล่างหรือพิมพ์ถามมาได้เลย!', false);
+                    } else {
+                        history.forEach(msg => appendMessage(msg.sender, msg.content, false));
+                    }
+                } catch (e) {
+                    console.warn('ไม่สามารถโหลดประวัติแชทได้:', e);
+                }
+            }
+
+            // ส่งคำถาม
+            function handleUserMessage(text) {
+                const cleaned = text.trim();
+                if (!cleaned) return;
+                appendMessage('user', cleaned, true);
+                chatInput.value = '';
+
+                // จำลองเวลาคิดเล็กน้อยให้ดูเป็นธรรมชาติ
+                setTimeout(() => {
+                    const reply = findBestAnswer(cleaned);
+                    appendMessage('bot', reply, true);
+                }, 320);
+            }
+
+            // Event Listeners
+            toggleChatBtn.addEventListener('click', () => {
+                chatWindow.classList.toggle('hidden');
+                if (!chatWindow.classList.contains('hidden')) {
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                    chatInput.focus();
+                }
+            });
+
+            closeChatBtn.addEventListener('click', () => {
+                chatWindow.classList.add('hidden');
+            });
+
+            clearChatBtn.addEventListener('click', () => {
+                localStorage.removeItem(CHAT_STORAGE_KEY);
+                loadHistory();
+            });
+
+            chatForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleUserMessage(chatInput.value);
+            });
+
+            document.querySelectorAll('.quick-chip').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    handleUserMessage(btn.dataset.q);
+                });
+            });
+
+            // โหลดประวัติแชทเมื่อเปิดหน้าเว็บ
+            loadHistory();
+        })();
+    </script>
+</body>
+</html>
